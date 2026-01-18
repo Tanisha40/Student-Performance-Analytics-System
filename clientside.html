@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Performance Analytics</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #00c6ff, #0072ff);
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 900px;
+            background: #fff;
+            margin: 30px auto;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        .form-group {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input {
+            padding: 8px;
+            font-size: 14px;
+        }
+
+        button {
+            padding: 10px;
+            background: #0072ff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        button:hover {
+            background: #005fcc;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            background: #f4f4f4;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #ccc;
+            text-align: center;
+        }
+
+        th {
+            background: #0072ff;
+            color: white;
+        }
+
+        .pass {
+            color: green;
+            font-weight: bold;
+        }
+
+        .fail {
+            color: red;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>📊 Student Performance Analytics System</h1>
+
+    <div class="form-group">
+        <input type="text" id="name" placeholder="Student Name">
+        <input type="number" id="m1" placeholder="Marks 1">
+        <input type="number" id="m2" placeholder="Marks 2">
+        <input type="number" id="m3" placeholder="Marks 3">
+    </div>
+
+    <button onclick="addStudent()">Add Student</button>
+
+    <div class="stats">
+        <div><strong>Class Average:</strong> <span id="avg">0</span></div>
+        <div><strong>Highest Marks:</strong> <span id="high">0</span></div>
+        <div><strong>Lowest Marks:</strong> <span id="low">0</span></div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Total</th>
+                <th>Average</th>
+                <th>Grade</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+    </table>
+</div>
+
+<script>
+    let students = [];
+
+    function addStudent() {
+        const name = document.getElementById("name").value.trim();
+        const m1 = Number(document.getElementById("m1").value);
+        const m2 = Number(document.getElementById("m2").value);
+        const m3 = Number(document.getElementById("m3").value);
+
+        if (!name || m1 < 0 || m2 < 0 || m3 < 0) {
+            alert("Please enter valid details");
+            return;
+        }
+
+        const total = m1 + m2 + m3;
+        const avg = (total / 3).toFixed(2);
+        const grade = avg >= 75 ? "A" : avg >= 60 ? "B" : avg >= 40 ? "C" : "F";
+        const status = grade === "F" ? "Fail" : "Pass";
+
+        students.push({ name, total, avg, grade, status });
+        renderTable();
+        calculateStats();
+        clearInputs();
+    }
+
+    function renderTable() {
+        const tbody = document.getElementById("tableBody");
+        tbody.innerHTML = "";
+
+        students.forEach(s => {
+            const row = `
+                <tr>
+                    <td>${s.name}</td>
+                    <td>${s.total}</td>
+                    <td>${s.avg}</td>
+                    <td>${s.grade}</td>
+                    <td class="${s.status === 'Pass' ? 'pass' : 'fail'}">${s.status}</td>
+                </tr>
+            `;
+            tbody.innerHTML += row;
+        });
+    }
+
+    function calculateStats() {
+        const totals = students.map(s => s.total);
+        const avg = (totals.reduce((a, b) => a + b, 0) / totals.length).toFixed(2);
+
+        document.getElementById("avg").innerText = avg;
+        document.getElementById("high").innerText = Math.max(...totals);
+        document.getElementById("low").innerText = Math.min(...totals);
+    }
+
+    function clearInputs() {
+        document.getElementById("name").value = "";
+        document.getElementById("m1").value = "";
+        document.getElementById("m2").value = "";
+        document.getElementById("m3").value = "";
+    }
+</script>
+
+</body>
+</html>
